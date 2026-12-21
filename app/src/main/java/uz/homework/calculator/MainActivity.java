@@ -22,14 +22,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
-    private static final int PICK = 10, EXPORT = 11;
+    private static final int PICK = 10, EXPORT = 11, INSTALL_PERMISSION = 12;
     private static final int BG = 0xff080808, PANEL = 0xff191919, GOLD = 0xffffffff;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private LinearLayout root;
-    private TextView display, status;
+    private TextView display, status, preview;
     private String expression = "";
     private boolean unlocked, picking, busy, answered;
     private File exportFile;
+    private File pendingInstall;
     private int filter;
 
     @Override public void onCreate(Bundle state) {
@@ -38,11 +39,14 @@ public class MainActivity extends Activity {
         if (state != null) {
             String path = state.getString("export");
             if (path != null) exportFile = new File(path);
+            String pending = state.getString("install");
+            if (pending != null) pendingInstall = new File(pending);
         }
         calculator();
     }
     @Override protected void onSaveInstanceState(Bundle out) {
         if (exportFile != null) out.putString("export", exportFile.getPath());
+        if (pendingInstall != null) out.putString("install", pendingInstall.getPath());
         super.onSaveInstanceState(out);
     }
     @Override public void onWindowFocusChanged(boolean focused) {
@@ -71,20 +75,23 @@ public class MainActivity extends Activity {
     }
     private Button button(String label, int color, View.OnClickListener click) {
         Button b = new Button(this); b.setText(label); b.setTextSize(18); b.setTextColor(color == GOLD ? BG : Color.WHITE);
-        b.setAllCaps(false); b.setBackground(shape(color, 6)); b.setOnClickListener(click); return b;
+        b.setAllCaps(false); b.setBackground(shape(color, 14)); b.setOnClickListener(click); return b;
     }
     private void calculator() {
         base();
         TextView title = text("Calculator", 22, Color.WHITE); title.setTypeface(null, Typeface.BOLD); root.addView(title);
+        TextView subtitle = text("Sodda. Aniq. Har kuni.", 12, 0xff999999); subtitle.setPadding(0, dp(6), 0, dp(20)); root.addView(subtitle);
         display = text(expression.isEmpty() ? "0" : expression, 42, Color.WHITE);
-        display.setGravity(Gravity.BOTTOM | Gravity.END); display.setPadding(0, dp(12), 0, dp(28));
+        display.setBackground(shape(PANEL, 18));
+        display.setGravity(Gravity.CENTER_VERTICAL | Gravity.END); display.setPadding(dp(16), dp(12), dp(16), dp(12));
         display.setAutoSizeTextTypeUniformWithConfiguration(18, 52, 2, android.util.TypedValue.COMPLEX_UNIT_SP);
         root.addView(display, new LinearLayout.LayoutParams(-1, 0, 1));
+        preview = text("Natija uchun = bosing", 13, 0xff999999); preview.setGravity(Gravity.END); preview.setPadding(0, dp(8), dp(8), dp(16)); root.addView(preview);
         String[][] keys = {{"AC", "⌫", "%", "÷"}, {"7", "8", "9", "×"}, {"4", "5", "6", "−"}, {"1", "2", "3", "+"}, {"00", "0", ".", "="}};
         for (String[] row : keys) {
             LinearLayout line = new LinearLayout(this);
             for (String key : row) {
-                boolean accent = "÷×−+=".contains(key);
+                boolean accent = key.equals("=");
                 Button b = button(key, accent ? GOLD : PANEL, v -> key(key));
                 b.setTextSize(24);
                 LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1); p.setMargins(dp(4), dp(4), dp(4), dp(4)); line.addView(b, p);
@@ -96,21 +103,23 @@ public class MainActivity extends Activity {
         if (key.equals("AC")) { expression = ""; answered = false; }
         else if (key.equals("⌫")) { if (!expression.isEmpty()) expression = expression.substring(0, expression.length() - 1); answered = false; }
         else if (key.equals("=")) {
-            try { expression = Calculation.evaluate(expression); answered = true; }
+            try { expression = Calculation.evaluate(expression.isEmpty() ? "0" : expression); answered = true; }
             catch (RuntimeException e) { toast("Hisobni tekshiring. Nolga bo‘lish mumkin emas."); }
         } else {
             String k = key.equals("−") ? "-" : key;
-            boolean number = "0123456789.".contains(k) || k.equals("00");
+            boolean number = k.matches("[0-9]+") || k.equals(".");
             if (answered && number) expression = "";
             answered = false;
-            if (expression.length() >= 100) return;
-            if ("+×÷".contains(k) && expression.isEmpty()) return;
-            if ("+-×÷".contains(k) && !expression.isEmpty() && "+-×÷".indexOf(expression.charAt(expression.length()-1)) >= 0)
-                expression = expression.substring(0, expression.length()-1);
-            expression += k;
+            expression = Calculation.append(expression, k);
         }
         if (expression.equals("1677")) { expression = ""; unlocked = true; vault(); }
-        else display.setText(expression.isEmpty() ? "0" : expression);
+        else {
+            display.setText(expression.isEmpty() ? "0" : expression);
+            try {
+                String result = Calculation.evaluate(expression);
+                preview.setText(answered ? "Natija" : !result.equals(expression) ? "= " + result : "Natija uchun = bosing");
+            } catch (RuntimeException e) { preview.setText(expression.isEmpty() ? "Natija uchun = bosing" : "Keyingi sonni kiriting"); }
+        }
     }
     private File vaultDir() { File f = new File(getFilesDir(), "vault"); f.mkdirs(); return f; }
     private List<File> files() {
@@ -125,7 +134,7 @@ public class MainActivity extends Activity {
     private void vault() {
         base();
         LinearLayout header = new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text("Maxfiy fayllar", 25, Color.WHITE); title.setTypeface(null, Typeface.BOLD);
+        TextView title = text("Fayllar", 25, Color.WHITE); title.setTypeface(null, Typeface.BOLD);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         header.addView(button("Yopish", PANEL, v -> { unlocked = false; expression = ""; calculator(); })); root.addView(header);
         List<File> all = files(); long total = 0; for (File f : all) total += f.length();
@@ -146,7 +155,7 @@ public class MainActivity extends Activity {
             @Override public View getView(int position, View convert, android.view.ViewGroup parent) {
                 File f = getItem(position);
                 LinearLayout row = new LinearLayout(MainActivity.this); row.setGravity(Gravity.CENTER_VERTICAL);
-                row.setBackground(shape(PANEL, 6)); row.setPadding(dp(12), dp(12), dp(12), dp(12));
+                row.setBackground(shape(PANEL, 14)); row.setPadding(dp(14), dp(16), dp(14), dp(16));
                 LinearLayout labels = new LinearLayout(MainActivity.this); labels.setOrientation(LinearLayout.VERTICAL);
                 TextView name = text(f.getName(), 16, Color.WHITE); name.setMaxLines(2); name.setEllipsize(TextUtils.TruncateAt.END); labels.addView(name);
                 labels.addView(text(Formatter.formatFileSize(MainActivity.this, f.length()) + " · ⋯", 12, 0xff999999));
@@ -171,13 +180,25 @@ public class MainActivity extends Activity {
     }
     private Uri uri(File f) { return new Uri.Builder().scheme("content").authority(getPackageName() + ".files").appendPath(f.getParentFile().getName()).appendPath(f.getName()).build(); }
     private void openFile(File f) {
+        if (!f.isFile()) { toast("Fayl topilmadi. Qayta qo‘shing."); return; }
         String mime = VaultProvider.mime(f.getName());
         if (mime.startsWith("video/")) startActivity(new Intent(this, VideoActivity.class).setData(uri(f)));
-        else if (f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) toast("APKni eksport qiling, keyin Android fayl menejeridan o‘rnating.");
         else {
-            Intent intent = new Intent(Intent.ACTION_VIEW).setDataAndType(uri(f), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
+                if (!getPackageManager().canRequestPackageInstalls()) {
+                    pendingInstall = f; picking = true;
+                    toast("Android sozlamasida bu ilovadan o‘rnatishga ruxsat bering, so‘ng orqaga qayting.");
+                    try { startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())), INSTALL_PERMISSION); }
+                    catch (android.content.ActivityNotFoundException e) { pendingInstall = null; picking = false; toast("APKni eksport qilib fayl menejeridan oching."); }
+                    return;
+                }
+                mime = "application/vnd.android.package-archive";
+            }
+            Intent intent = new Intent(Intent.ACTION_VIEW).setDataAndType(uri(f), mime.equals("application/octet-stream") ? "*/*" : mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            intent.setClipData(android.content.ClipData.newRawUri("Fayl", uri(f)));
             try { startActivity(intent); }
             catch (android.content.ActivityNotFoundException e) { toast("Bu fayl uchun mos ilova topilmadi. Eksport qilib ochishingiz mumkin."); }
+            catch (SecurityException e) { toast("Android fayl ochishga ruxsat bermadi. Eksport qilib oching."); }
         }
     }
     private void fileMenu(File f) {
@@ -196,6 +217,12 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data); picking = false;
+        if (request == INSTALL_PERMISSION) {
+            File pending = pendingInstall; pendingInstall = null;
+            if (pending != null && getPackageManager().canRequestPackageInstalls()) openFile(pending);
+            else toast("O‘rnatish ruxsati berilmadi.");
+            return;
+        }
         if (result != RESULT_OK || data == null) return;
         if (request == PICK) {
             ArrayList<Uri> uris = new ArrayList<>();

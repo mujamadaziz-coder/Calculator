@@ -25,7 +25,14 @@ public class VideoActivity extends Activity {
         video.setVideoURI(getIntent().getData());
         video.setOnPreparedListener(player -> video.start());
         video.setOnErrorListener((player, what, extra) -> {
-            Toast.makeText(this, "Bu video formati telefonda qo‘llanmaydi. Faylni eksport qilib boshqa pleyerda oching.", Toast.LENGTH_LONG).show();
+            android.content.Intent external = new android.content.Intent(android.content.Intent.ACTION_VIEW)
+                .setDataAndType(getIntent().getData(), "video/*")
+                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            external.setClipData(android.content.ClipData.newRawUri("Video", getIntent().getData()));
+            try { startActivity(external); }
+            catch (android.content.ActivityNotFoundException | SecurityException e) {
+                Toast.makeText(this, "Bu video uchun mos pleyer topilmadi. VLC kabi pleyerda oching.", Toast.LENGTH_LONG).show();
+            }
             finish();
             return true;
         });

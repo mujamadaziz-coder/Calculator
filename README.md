@@ -9,7 +9,7 @@ Oddiy ko‘rinishdagi kalkulyator va `1677` kodi bilan ochiladigan fayl bo‘lim
 - **Calculator.apk** — Android telefon uchun.
 - **Calculator.exe** — Windows 10/11 (64-bit) uchun, Python o‘rnatish talab qilinmaydi.
 
-**1.1 yangilanishi:** oq-qora minimalistik dizayn, to‘liq ekran va aniq **Ochish** tugmasi. Windowsda **F11** ekran rejimini almashtiradi, **Esc** to‘liq ekrandan chiqaradi; yuqoridagi **Chiqish** ilovani yopadi. Androidda tizim tugmalarini chiqarish uchun ekran chetidan suring.
+**1.2 yangilanishi:** yaxshilangan oq-qora dizayn, jonli hisoblash natijasi, kattaroq tugmalar va har bir fayl yonida **Ochish**. Windows fayl ochilganda kalkulyatorni yig‘ib, tashqi dasturga joy beradi. `2+3=5`, `9−4=5`, `8×−2=−16` va kasrli sonlar tekshirildi. Windowsda **F11** ekran rejimini almashtiradi, **Esc** to‘liq ekrandan chiqaradi; yuqoridagi **Chiqish** ilovani yopadi. Androidda tizim tugmalarini chiqarish uchun ekran chetidan suring.
 
 Windows versiyada ham `1677` ni tering, **+ Fayl qo‘shish** bilan Desktop, Downloads yoki boshqa papkadan fayllarni tanlang. Faylni belgilang va **Ochish** tugmasini bosing: video standart pleyerda, hujjat mos dasturda, mustaqil EXE dasturi Windows orqali ochiladi. Ko‘p faylli o‘yinlar to‘liq papkasi va o‘rnatilishini talab qilishi mumkin; ZIP avtomatik o‘yinga aylanmaydi. **Yopish**, Escape yoki oynani minimallashtirish maxfiy bo‘limni qulflaydi. Fayllar `%LOCALAPPDATA%\Calculator\vault` ichida saqlanadi. Bu papka alohida shifrlanmagan, `1677` faqat ilova oynasini yashiradi. Tashqi dastur ochilgan faylni o‘z tarixida saqlashi mumkin. Sun’iy hajm limiti yo‘q; diskdagi bo‘sh joy bilan cheklanadi.
 
@@ -21,13 +21,13 @@ Windows manba kodi `desktop/calculator.py`. Qayta yig‘ish: Python va PyInstall
 2. Pastdagi **+ Fayl qo‘shish** tugmasini bosing.
 3. Android fayl oynasidan **Downloads**, telefon xotirasi yoki mavjud boshqa manbani tanlang. Bir nechta faylni ham tanlash mumkin.
 4. Fayl ilovaning ichki xotirasiga **nusxalanadi**; asl nusxa o‘z joyida qoladi.
-5. **Ochish** tugmasi: video ko‘rish yoki mos ilovada fayl ochish. Fayl nomiga bosing: eksport qilish yoki o‘chirish. APK avval eksport qilinadi, keyin Android orqali o‘rnatiladi.
+5. **Ochish** tugmasi: video ko‘rish yoki mos ilovada fayl ochish. Fayl nomiga bosing: eksport qilish yoki o‘chirish. APK uchun Android o‘rnatish oynasi ochiladi; birinchi safar tizimdagi **shu manbadan o‘rnatish** ruxsatini berib, orqaga qayting. O‘rnatishni Androidning o‘z oynasida tasdiqlaysiz.
 6. **Yopish**, orqaga qaytish yoki boshqa ilovaga o‘tish bo‘limni qulflaydi. Fayl tanlash/eksport oynasi ochiq paytda joriy amal tugatilishi mumkin.
 
 ### Video, o‘yin va xotira
 
 - Telefonda qo‘llanadigan videolar ichki pleyerda ochiladi.
-- APK, ZIP, o‘yin ma’lumotlari va boshqa fayllar saqlanadi. O‘yinlar bu ilova ichida ishlamaydi: APKni eksport qilib Android orqali o‘rnatish kerak. Windows EXE o‘yinlari Androidda ishlamaydi.
+- APK, ZIP, o‘yin ma’lumotlari va boshqa fayllar saqlanadi. O‘yinlar bu ilova ichida ishlamaydi: APKdagi **Ochish** Android o‘rnatuvchisini ochadi; xohlasangiz eksport ham qilishingiz mumkin. Windows EXE o‘yinlari Androidda ishlamaydi.
 - Desktop — kompyuter papkasi. Undagi fayllarni USB orqali telefonning Downloads papkasiga ko‘chiring, so‘ng `+` bilan tanlang. Android fayl tanlovchisi ulangan USB xotirani ham ko‘rsatishi mumkin.
 - Fayl soni yoki hajmiga dasturiy limit qo‘yilmagan. Qurilmadagi bo‘sh xotira va fayl manbasi imkoniyati chegaralaydi. Nusxalash uchun qo‘shimcha joy kerak.
 - `1677` oddiy yashirin kirish kodi, kuchli shifrlash emas. Fayllar Android ilovasining yopiq papkasida saqlanadi, alohida shifrlanmaydi. Skrinshot va tizim zaxiralashi o‘chirilgan.

@@ -14,6 +14,28 @@ public final class Calculation {
         if (p.pos != text.length()) throw new IllegalArgumentException();
         return value.stripTrailingZeros().toPlainString();
     }
+    public static String append(String expression, String key) {
+        key = key.replace('−', '-').replace('*', '×').replace('/', '÷').replace(',', '.');
+        if (expression.length() >= 100) return expression;
+        if (key.matches("[0-9]+")) return expression + (expression.endsWith("%") ? "×" : "") + key;
+        if (key.equals(".")) {
+            String tail = expression.substring(Math.max(Math.max(expression.lastIndexOf('+'), expression.lastIndexOf('-')), Math.max(expression.lastIndexOf('×'), expression.lastIndexOf('÷'))) + 1);
+            if (tail.contains(".") || tail.contains("%")) return expression;
+            return expression + (tail.isEmpty() ? "0." : ".");
+        }
+        if (key.equals("%")) return !expression.isEmpty() && Character.isDigit(expression.charAt(expression.length()-1)) ? expression + key : expression;
+        if (key.length() == 1 && "+-×÷".contains(key)) {
+            if (expression.isEmpty()) return key.equals("-") ? "-" : "";
+            char last = expression.charAt(expression.length()-1);
+            if ("+-×÷".indexOf(last) >= 0) {
+                if (key.equals("-") && (last == '×' || last == '÷')) return expression + key;
+                expression = expression.replaceAll("[+×÷-]+$", "");
+                if (expression.isEmpty()) return key.equals("-") ? "-" : "";
+            }
+            return expression + key;
+        }
+        return expression;
+    }
     private boolean eat(char c) {
         if (pos < text.length() && text.charAt(pos) == c) { pos++; return true; }
         return false;
