@@ -270,6 +270,10 @@ class Calculator(tk.Tk):
         header.pack(fill='x', padx=18, pady=16)
         self.label(header, 'Fayllar', 27).pack(side='left')
         self.button(header, 'Yopish', self.lock).pack(side='right')
+        add_top = self.button(self.body, '+ Qo‘shish', self.pick, True)
+        add_top.pack(fill='x', padx=20, pady=(0, 12))
+        if self.busy:
+            add_top.configure(state='disabled')
         all_files = sorted((p for p in self.storage.glob('*/*') if p.is_file() and p.name != '.importing'), key=lambda p: p.stat().st_mtime, reverse=True)
         self.label(self.body, f'{len(all_files)} ta fayl · {size_text(sum(p.stat().st_size for p in all_files))}', 11, MUTED).pack(anchor='w', padx=22)
         tabs = tk.Frame(self.body, bg=BG)
@@ -348,6 +352,8 @@ class Calculator(tk.Tk):
             messagebox.showerror('Ochish', f'Fayl ochilmadi. Mos dastur o‘rnatilganini tekshiring.\n{exc}', parent=self)
 
     def pick(self):
+        if self.busy:
+            return
         paths = filedialog.askopenfilenames(parent=self, title='Video yoki o‘yin fayllarini qo‘shish', initialdir=Path.home() / 'Downloads', filetypes=[('Barcha fayllar', '*.*')])
         if not paths:
             return

@@ -140,6 +140,9 @@ public class MainActivity extends Activity {
         List<File> all = files(); long total = 0; for (File f : all) total += f.length();
         TextView info = text(all.size() + " ta fayl · " + Formatter.formatFileSize(this, total), 14, 0xff999999);
         info.setPadding(0, dp(12), 0, dp(16)); root.addView(info);
+        Button addTop = button("+ Qo‘shish", GOLD, v -> pick()); addTop.setEnabled(!busy);
+        LinearLayout.LayoutParams addTopParams = new LinearLayout.LayoutParams(-1, dp(52));
+        addTopParams.setMargins(0, 0, 0, dp(14)); root.addView(addTop, addTopParams);
         LinearLayout tabs = new LinearLayout(this);
         String[] labels = {"Barchasi", "Videolar", "O‘yin/fayl"};
         for (int i = 0; i < labels.length; i++) {
@@ -174,6 +177,7 @@ public class MainActivity extends Activity {
         Button add = button("+   Fayl qo‘shish", GOLD, v -> pick()); add.setEnabled(!busy); root.addView(add, new LinearLayout.LayoutParams(-1, dp(58)));
     }
     private void pick() {
+        if (busy) return;
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
         i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true); picking = true;
         try { startActivityForResult(i, PICK); } catch (RuntimeException e) { picking = false; toast("Fayl tanlash oynasi mavjud emas"); }

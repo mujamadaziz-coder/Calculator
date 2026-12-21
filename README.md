@@ -4,6 +4,8 @@ Oddiy ko‘rinishdagi kalkulyator va `1677` kodi bilan ochiladigan fayl bo‘lim
 
 ## Tayyor ilovalar: Windows va Android
 
+**1.3:** fayllar oynasining yuqorisiga **+ Qo‘shish** tugmasi qo‘shildi. Video, o‘yin yoki boshqa faylni tanlash oynasini ochadi. Pastdagi **+ Fayl qo‘shish** tugmasi ham ishlaydi.
+
 [GitHub Releases](https://github.com/mujamadaziz-coder/Calculator/releases/latest) sahifasidan:
 
 - **Calculator.apk** — Android telefon uchun.
