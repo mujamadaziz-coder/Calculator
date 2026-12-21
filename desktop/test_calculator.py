@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from calculator import calculate, import_file, Calculator
 
@@ -36,10 +37,20 @@ class Checks(unittest.TestCase):
             app = Calculator(storage=tmp)
             try:
                 app.update()
+                self.assertTrue(app.attributes('-fullscreen'))
+                app.toggle_fullscreen()
+                app.update()
+                self.assertFalse(app.attributes('-fullscreen'))
                 for key in '1677':
                     app.key(key)
                 self.assertTrue(app.unlocked)
                 self.assertEqual(app.visible, [])
+                sample = Path(tmp) / 'sample.txt'
+                sample.write_text('Sample', encoding='utf-8')
+                with patch.object(app, 'selected', return_value=sample), patch('calculator.os.startfile') as opened:
+                    app.open_file()
+                    opened.assert_called_once_with(str(sample), cwd=str(sample.parent))
+                self.assertFalse(app.unlocked)
                 app.lock()
                 self.assertFalse(app.unlocked)
                 self.assertEqual(app.display.get(), '0')

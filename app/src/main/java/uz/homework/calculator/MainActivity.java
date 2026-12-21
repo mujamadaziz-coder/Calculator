@@ -23,7 +23,7 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final int PICK = 10, EXPORT = 11;
-    private static final int BG = 0xff12151c, PANEL = 0xff222834, GOLD = 0xffffad42;
+    private static final int BG = 0xff080808, PANEL = 0xff191919, GOLD = 0xffffffff;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private LinearLayout root;
     private TextView display, status;
@@ -44,6 +44,11 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) {
         if (exportFile != null) out.putString("export", exportFile.getPath());
         super.onSaveInstanceState(out);
+    }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
     @Override protected void onStop() {
         super.onStop();
@@ -66,7 +71,7 @@ public class MainActivity extends Activity {
     }
     private Button button(String label, int color, View.OnClickListener click) {
         Button b = new Button(this); b.setText(label); b.setTextSize(18); b.setTextColor(color == GOLD ? BG : Color.WHITE);
-        b.setAllCaps(false); b.setBackground(shape(color, 18)); b.setOnClickListener(click); return b;
+        b.setAllCaps(false); b.setBackground(shape(color, 6)); b.setOnClickListener(click); return b;
     }
     private void calculator() {
         base();
@@ -124,7 +129,7 @@ public class MainActivity extends Activity {
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         header.addView(button("Yopish", PANEL, v -> { unlocked = false; expression = ""; calculator(); })); root.addView(header);
         List<File> all = files(); long total = 0; for (File f : all) total += f.length();
-        TextView info = text(all.size() + " ta fayl · " + Formatter.formatFileSize(this, total), 14, 0xffa5afc1);
+        TextView info = text(all.size() + " ta fayl · " + Formatter.formatFileSize(this, total), 14, 0xff999999);
         info.setPadding(0, dp(12), 0, dp(16)); root.addView(info);
         LinearLayout tabs = new LinearLayout(this);
         String[] labels = {"Barchasi", "Videolar", "O‘yin/fayl"};
@@ -139,18 +144,24 @@ public class MainActivity extends Activity {
         ListView list = new ListView(this); list.setDividerHeight(dp(8));
         list.setAdapter(new ArrayAdapter<File>(this, android.R.layout.simple_list_item_2, android.R.id.text1, visible) {
             @Override public View getView(int position, View convert, android.view.ViewGroup parent) {
-                View row = super.getView(position, convert, parent); File f = getItem(position);
-                row.setBackground(shape(PANEL, 12)); row.setPadding(dp(14), dp(12), dp(14), dp(12));
-                TextView name = row.findViewById(android.R.id.text1); name.setText(f.getName()); name.setTextColor(Color.WHITE); name.setMaxLines(2); name.setEllipsize(TextUtils.TruncateAt.END);
-                TextView sub = row.findViewById(android.R.id.text2); sub.setText(Formatter.formatFileSize(MainActivity.this, f.length()) + "  ·  Bosib oching"); sub.setTextColor(0xffa5afc1);
+                File f = getItem(position);
+                LinearLayout row = new LinearLayout(MainActivity.this); row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setBackground(shape(PANEL, 6)); row.setPadding(dp(12), dp(12), dp(12), dp(12));
+                LinearLayout labels = new LinearLayout(MainActivity.this); labels.setOrientation(LinearLayout.VERTICAL);
+                TextView name = text(f.getName(), 16, Color.WHITE); name.setMaxLines(2); name.setEllipsize(TextUtils.TruncateAt.END); labels.addView(name);
+                labels.addView(text(Formatter.formatFileSize(MainActivity.this, f.length()) + " · ⋯", 12, 0xff999999));
+                row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+                Button open = button("Ochish", GOLD, v -> openFile(f)); open.setTextSize(14);
+                LinearLayout.LayoutParams openParams = new LinearLayout.LayoutParams(dp(84), dp(46)); openParams.setMargins(dp(10), 0, 0, 0); row.addView(open, openParams);
+                labels.setOnClickListener(v -> fileMenu(f));
                 return row;
             }
         });
         list.setOnItemClickListener((parent, view, position, id) -> fileMenu(visible.get(position)));
         if (visible.isEmpty()) {
-            TextView empty = text("Hozircha fayl yo‘q\n\nVideo yoki o‘yin faylini\n+ orqali qo‘shing", 20, 0xffa5afc1); empty.setGravity(Gravity.CENTER); root.addView(empty, new LinearLayout.LayoutParams(-1, 0, 1));
+            TextView empty = text("Hozircha fayl yo‘q\n\nVideo yoki o‘yin faylini\n+ orqali qo‘shing", 20, 0xff999999); empty.setGravity(Gravity.CENTER); root.addView(empty, new LinearLayout.LayoutParams(-1, 0, 1));
         } else root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
-        status = text(busy ? "Fayllar ko‘chirilmoqda…" : "Fayllar ilovaning ichki xotirasida saqlanadi", 12, 0xffa5afc1); status.setPadding(0, dp(10), 0, dp(10)); root.addView(status);
+        status = text(busy ? "Fayllar ko‘chirilmoqda…" : "Ochish — faylni ko‘rish · Fayl nomi — boshqa amallar", 12, 0xff999999); status.setPadding(0, dp(10), 0, dp(10)); root.addView(status);
         Button add = button("+   Fayl qo‘shish", GOLD, v -> pick()); add.setEnabled(!busy); root.addView(add, new LinearLayout.LayoutParams(-1, dp(58)));
     }
     private void pick() {
@@ -159,11 +170,20 @@ public class MainActivity extends Activity {
         try { startActivityForResult(i, PICK); } catch (RuntimeException e) { picking = false; toast("Fayl tanlash oynasi mavjud emas"); }
     }
     private Uri uri(File f) { return new Uri.Builder().scheme("content").authority(getPackageName() + ".files").appendPath(f.getParentFile().getName()).appendPath(f.getName()).build(); }
+    private void openFile(File f) {
+        String mime = VaultProvider.mime(f.getName());
+        if (mime.startsWith("video/")) startActivity(new Intent(this, VideoActivity.class).setData(uri(f)));
+        else if (f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) toast("APKni eksport qiling, keyin Android fayl menejeridan o‘rnating.");
+        else {
+            Intent intent = new Intent(Intent.ACTION_VIEW).setDataAndType(uri(f), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try { startActivity(intent); }
+            catch (android.content.ActivityNotFoundException e) { toast("Bu fayl uchun mos ilova topilmadi. Eksport qilib ochishingiz mumkin."); }
+        }
+    }
     private void fileMenu(File f) {
         new AlertDialog.Builder(this).setTitle(f.getName()).setItems(new String[]{"Ochish", "Telefonga eksport qilish", "O‘chirish"}, (dialog, which) -> {
             if (which == 0) {
-                if (VaultProvider.mime(f.getName()).startsWith("video/")) startActivity(new Intent(this, VideoActivity.class).setData(uri(f)));
-                else toast("O‘yin yoki boshqa faylni eksport qilib, mos ilovada oching. APK Android orqali o‘rnatiladi.");
+                openFile(f);
             } else if (which == 1) {
                 exportFile = f;
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(VaultProvider.mime(f.getName())).addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, f.getName());
