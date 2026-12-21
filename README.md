@@ -2,6 +2,17 @@
 
 Oddiy ko‘rinishdagi kalkulyator va `1677` kodi bilan ochiladigan fayl bo‘limi. Java, Android SDK; Android 8.0 va undan yangi versiyalar uchun.
 
+## Tayyor ilovalar: Windows va Android
+
+[GitHub Releases](https://github.com/mujamadaziz-coder/Calculator/releases/tag/v1.0) sahifasidan:
+
+- **Calculator.apk** — Android telefon uchun.
+- **Calculator.exe** — Windows 10/11 (64-bit) uchun, Python o‘rnatish talab qilinmaydi.
+
+Windows versiyada ham `1677` ni tering, **+ Fayl qo‘shish** bilan Desktop, Downloads yoki boshqa papkadan fayllarni tanlang. Video standart Windows pleyerida ochiladi; o‘yin fayllari saqlanadi va eksport qilinadi. **Yopish**, Escape yoki oynani minimallashtirish maxfiy bo‘limni qulflaydi. Fayllar `%LOCALAPPDATA%\Calculator\vault` ichida saqlanadi. Bu papka alohida shifrlanmagan, `1677` faqat ilova oynasini yashiradi. Tashqi pleyer oxirgi ochilgan videoni o‘z tarixida saqlashi mumkin. Sun’iy hajm limiti yo‘q; diskdagi bo‘sh joy bilan cheklanadi.
+
+Windows manba kodi `desktop/calculator.py`. Qayta yig‘ish: Python va PyInstaller (`python -m pip install pyinstaller`) o‘rnating, so‘ng `desktop/build.ps1` ni ishga tushiring. Natija: `desktop/dist/Calculator.exe`.
+
 ## Ishlatish
 
 1. Calculator ilovasida `1677` ni tering — maxfiy oyna darhol ochiladi.
